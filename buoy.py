@@ -36,24 +36,29 @@ def get_wave_data():
     if not match:
         return None
 
-    try:
-        data = json.loads(match.group(1))
+        try:
+            data = json.loads(match.group(1))
 
-        # Get newest wave height and direction readings
-        latest_wave = data[0]["data"][-1]
-        latest_direction = data[1]["data"][-1]
+            # Get newest wave height and direction readings
+            latest_wave = data[0]["data"][-1]
+            latest_direction = data[1]["data"][-1]
 
-        wave_height = latest_wave["Hmax"]
-        wave_degrees = latest_direction["Dirm"]
-    except (json.JSONDecodeError, IndexError, KeyError):
-        return None
+            wave_height = latest_wave.get("Hmax")
+            wave_degrees = latest_direction.get("Dirm")
+            wave_time = latest_wave["tstr"]
+        except (json.JSONDecodeError, IndexError, KeyError, TypeError, AttributeError):
+            return None
 
-    wave_direction = degrees_to_direction(wave_degrees)
+        # Buoy is offline in winter (frozen lake): readings come back empty
+        if wave_height is None or wave_degrees is None:
+            return None
 
-    # Send the results back to weather.py
-    return {
-        "height": wave_height,
-        "degrees": wave_degrees,
-        "direction": wave_direction,
-        "time": latest_wave["tstr"]
-    }
+        wave_direction = degrees_to_direction(wave_degrees)
+
+        # Send the results back to weather.py
+        return {
+            "height": wave_height,
+            "degrees": wave_degrees,
+            "direction": wave_direction,
+            "time": wave_time
+        }
