@@ -107,3 +107,139 @@ a:visited {
 a:active {
   color: #f2f5f7;
 }
+
+/* Location dropdown under Current Weather */
+.location-form {
+  margin: 0 0 1rem;
+}
+
+.location-form select {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  background: #0f1720;
+  color: #f2f5f7;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Moon phase drawing */
+.moon {
+  width: 1.6rem;
+  height: 1.6rem;
+  align-self: center;
+}
+
+.moon-dark {
+  fill: #2a3846;
+}
+
+.moon-lit {
+  fill: #f2f5f7;
+}
+
+/* Severe weather alerts banner: spans the full width, above all cards */
+.alerts {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.alerts.is-empty {
+  display: none;
+}
+
+.alerts-unavailable {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #9fb3c8;
+}
+
+.alert {
+  --alert-color: #9fb3c8;
+  background: #17222e;
+  border-left: 6px solid var(--alert-color);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+}
+
+.severity-extreme  { --alert-color: #d63bd6; background: #3a1838; }
+.severity-severe   { --alert-color: #e5484d; background: #3a1a1d; }
+.severity-moderate { --alert-color: #f5a524; background: #33270f; }
+.severity-minor    { --alert-color: #f2d24b; background: #2c2a14; }
+.severity-unknown  { --alert-color: #9fb3c8; }
+
+.alert summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.alert summary::-webkit-details-marker {
+  display: none;
+}
+
+.alert-event {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--alert-color);
+}
+
+.alert-severity {
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--alert-color);
+}
+
+.alert-headline,
+.alert-times,
+.alert-area {
+  flex-basis: 100%;
+  font-size: 0.9rem;
+}
+
+.alert-times,
+.alert-area {
+  color: #9fb3c8;
+}
+
+/* "Tap for details" hint that flips when expanded */
+.alert summary::after {
+  content: "Tap for details \25BE";
+  flex-basis: 100%;
+  font-size: 0.8rem;
+  color: var(--alert-color);
+}
+
+.alert[open] summary::after {
+  content: "Hide details \25B4";
+}
+
+.alert-body {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.alert-body h2 {
+  margin: 1rem 0 0.5rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--alert-color);
+}
+
+.alert-body p {
+  margin: 0 0 0.6rem;
+}
