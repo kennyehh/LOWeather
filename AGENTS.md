@@ -7,7 +7,7 @@
 
 ## Locations
  - The wave buoy is located in the middle of Big Traverse Bay on Lake of the Woods and it is in a fixed location that cannot be changed
- - Updated: there will be no location selection. The only location will be Wheeler's Point.
+ - Updated: the Current Weather card has a location dropdown (Wheeler's Point default, Lino Lakes 55014). All weather data follows the selected location; the wave buoy does not. More locations may be added via LOCATIONS in weather.py.
 
 
 ## End goals

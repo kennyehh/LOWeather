@@ -9,14 +9,30 @@
 </head>
 <body>
   <main>
+    <!-- Severe weather alerts (NWS), only shown when there are any -->
+    <div id="alerts" class="alerts{% if alerts.available and not alerts.alerts %} is-empty{% endif %}" data-location="{{ selected_location }}">
+      {% include "_alerts.html" %}
+    </div>
+
     <!-- Top row: past precipitation, current conditions, wave buoy -->
     <section class="card">
       <h1>Current Weather</h1>
-      <h1>Wheeler's Point</h1>
+      <form class="location-form" method="get" action="/">
+        <select name="location" aria-label="Location" onchange="this.form.submit()">
+          {% for key, location in locations.items() %}
+          <option value="{{ key }}" {% if key == selected_location %}selected{% endif %}>{{ location.name }}</option>
+          {% endfor %}
+        </select>
+        <noscript><button type="submit">Go</button></noscript>
+      </form>
       {% if weather %}
       <div class="reading">
         <span class="value">{{ weather.temperature }}&deg;F</span>
         <span class="label">Temperature</span>
+      </div>
+      <div class="reading">
+        <span class="value">{{ weather.apparent_temperature }}&deg;F</span>
+        <span class="label">Apparent Temperature</span>
       </div>
       <div class="reading">
         <span class="arrow" style="transform: rotate({{ weather.wind_degrees }}deg)">&uarr;</span>
@@ -32,6 +48,10 @@
         <span class="label">Chance of Precipitation</span>
       </div>
       <div class="reading">
+        <span class="value">{% if weather.snow_depth is not none %}{{ weather.snow_depth }} in{% else %}&ndash;{% endif %}</span>
+        <span class="label">Snow Depth</span>
+      </div>
+      <div class="reading">
         <span class="value small">{{ weather.sunrise }}</span>
         <span class="label">Sunrise</span>
       </div>
@@ -42,6 +62,14 @@
       {% else %}
       <p class="unavailable">Weather data unavailable</p>
       {% endif %}
+      <div class="reading">
+        <svg class="moon" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="50" class="moon-dark"/>
+          <path d="{{ moon.path }}" class="moon-lit"/>
+        </svg>
+        <span class="value small">{{ moon.name }} &middot; {{ moon.illumination }}%</span>
+        <span class="label">Moon Phase</span>
+      </div>
     </section>
 
     <section class="card">
@@ -72,6 +100,20 @@
       <div class="reading">
         <span class="value small">{{ date }}</span>
         <span class="value">{{ amount }} in</span>
+      </div>
+      {% endfor %}
+      {% else %}
+      <p class="unavailable">Weather data unavailable</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h1>Past 5 Days Snow Depth</h1>
+      {% if weather %}
+      {% for date, depth in weather.past_snow_depth %}
+      <div class="reading">
+        <span class="value small">{{ date }}</span>
+        <span class="value">{% if depth is not none %}{{ depth }} in{% else %}&ndash;{% endif %}</span>
       </div>
       {% endfor %}
       {% else %}
@@ -156,5 +198,42 @@
       <h1><a href="https://www.dnr.state.mn.us/ice_in/index.html/" target="_blank" rel="noopener">LOW Ice Report</a></h1>
     </section>
   </main>
+  <script>
+    // Refresh the alerts banner every 5 minutes. The server caches NWS for
+    // 5 minutes too, so this never polls NWS more often than that.
+    (function () {
+      var REFRESH_MS = 5 * 60 * 1000;
+      var box = document.getElementById("alerts");
+      var lastRefresh = Date.now();
+
+      function refresh() {
+        lastRefresh = Date.now();
+        fetch("/alerts?location=" + encodeURIComponent(box.dataset.location))
+          .then(function (response) {
+            if (!response.ok) throw new Error(response.status);
+            return response.text();
+          })
+          .then(function (html) {
+            // Keep any alert the user has expanded open after the refresh
+            var open = Array.prototype.map.call(
+              box.querySelectorAll("details[open] .alert-event"),
+              function (el) { return el.textContent; }
+            );
+            box.innerHTML = html;
+            box.classList.toggle("is-empty", !html.trim());
+            box.querySelectorAll("details").forEach(function (el) {
+              if (open.indexOf(el.querySelector(".alert-event").textContent) !== -1) el.open = true;
+            });
+          })
+          .catch(function () { /* keep showing the last alerts */ });
+      }
+
+      setInterval(refresh, REFRESH_MS);
+      // Phones pause timers in the background: catch up when the page is shown again
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && Date.now() - lastRefresh >= REFRESH_MS) refresh();
+      });
+    })();
+  </script>
 </body>
 </html>

@@ -3,6 +3,9 @@ services:
     build: .
     container_name: loweather
     restart: unless-stopped
+    # Contact for the NWS alerts User-Agent; set NWS_CONTACT in a .env file next to this one
+    environment:
+      - NWS_CONTACT=${NWS_CONTACT:-}
     # specified the external IP and port for DMZ access
     ports:
       - "192.168.20.174:8090:8090"

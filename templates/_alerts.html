@@ -1,0 +1,29 @@
+{# Severe weather alerts banner. Rendered inside #alerts and refreshed by script every 5 minutes. #}
+{% if not alerts.available %}
+<p class="alerts-unavailable">Weather alerts unavailable</p>
+{% endif %}
+{% for alert in alerts.alerts %}
+<details class="alert severity-{{ alert.severity|lower }}">
+  <summary>
+    <span class="alert-event">{{ alert.event }}</span>
+    <span class="alert-severity">{{ alert.severity }}</span>
+    {% if alert.headline %}<span class="alert-headline">{{ alert.headline }}</span>{% endif %}
+    <span class="alert-times">
+      {% if alert.effective %}From {{ alert.effective }}{% endif %}
+      {% if alert.expires %}&middot; Until {{ alert.expires }}{% endif %}
+    </span>
+    {% if alert.area %}<span class="alert-area">{{ alert.area }}</span>{% endif %}
+  </summary>
+  <div class="alert-body">
+    {% for paragraph in alert.description %}
+    <p>{{ paragraph }}</p>
+    {% endfor %}
+    {% if alert.instruction %}
+    <h2>What to do</h2>
+    {% for paragraph in alert.instruction %}
+    <p>{{ paragraph }}</p>
+    {% endfor %}
+    {% endif %}
+  </div>
+</details>
+{% endfor %}
