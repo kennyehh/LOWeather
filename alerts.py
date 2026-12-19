@@ -19,7 +19,8 @@ NWS_ALERTS_URL = "https://api.weather.gov/alerts/active?point={lat},{lon}"
 # Set NWS_CONTACT in the environment (see docker-compose.yml).
 NWS_CONTACT = os.environ.get("NWS_CONTACT", "").strip()
 NWS_USER_AGENT = f"(LOWeather, {NWS_CONTACT})" if NWS_CONTACT else "(LOWeather)"
-REQUEST_TIMEOUT_SECONDS = 5
+# NWS can take several seconds on a cold request (seen ~7.5s), so match Open-Meteo
+REQUEST_TIMEOUT_SECONDS = 10
 
 # Never ask NWS about the same location more than once per 5 minutes.
 # The cache lives on disk so all gunicorn workers share it.

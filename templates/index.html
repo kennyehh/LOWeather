@@ -63,11 +63,8 @@
       <p class="unavailable">Weather data unavailable</p>
       {% endif %}
       <div class="reading">
-        <svg class="moon" viewBox="0 0 100 100" aria-hidden="true">
-          <circle cx="50" cy="50" r="50" class="moon-dark"/>
-          <path d="{{ moon.path }}" class="moon-lit"/>
-        </svg>
-        <span class="value small">{{ moon.name }} &middot; {{ moon.illumination }}%</span>
+        <span class="value">{{ moon.name }}</span>
+        <span class="value small">{{ moon.illumination }}% lit</span>
         <span class="label">Moon Phase</span>
       </div>
     </section>

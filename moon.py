@@ -17,31 +17,6 @@ PHASE_NAMES = [
     "Waning Crescent",
 ]
 
-# Size of the moon drawing (SVG viewBox units)
-RADIUS = 50
-
-
-# SVG path for the lit part of the moon, as seen from the northern hemisphere
-# (waxing moons are lit on the right, waning moons on the left)
-def lit_path(phase):
-    waning = phase >= 0.5
-    cos_angle = math.cos(2 * math.pi * phase)
-    terminator_rx = abs(cos_angle) * RADIUS
-
-    # Outer edge of the lit side: top to bottom around the right (waxing) or left (waning)
-    limb_sweep = 0 if waning else 1
-    # Line between light and shadow: bulges toward the dark side for gibbous, the lit side for crescent
-    terminator_sweep = int((cos_angle < 0) != waning)
-
-    top = f"{RADIUS},0"
-    bottom = f"{RADIUS},{RADIUS * 2}"
-    return (
-        f"M {top} "
-        f"A {RADIUS} {RADIUS} 0 0 {limb_sweep} {bottom} "
-        f"A {terminator_rx:.2f} {RADIUS} 0 0 {terminator_sweep} {top} Z"
-    )
-
-
 def get_moon_phase(now=None):
     now = now or datetime.now(timezone.utc)
 
@@ -57,5 +32,4 @@ def get_moon_phase(now=None):
         "name": name,
         "illumination": illumination,
         "age_days": round(phase * SYNODIC_MONTH, 1),
-        "path": lit_path(phase),
     }
