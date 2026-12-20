@@ -216,6 +216,9 @@
       var COOKIE = "custom_location";
       var COOKIE_DAYS = 30;
       var GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search";
+      // NWS "points" gives the nearest city for US coordinates (404 outside the US)
+      var NWS_POINTS_URL = "https://api.weather.gov/points/";
+      var CITY_LOOKUP_MS = 5000;
       var message = document.getElementById("location-message");
       var results = document.getElementById("location-results");
       var locateButton = document.getElementById("use-my-location");
@@ -246,6 +249,28 @@
         window.location.href = "/?location=custom";
       }
 
+      // Nearest city for the (already rounded) coordinates, e.g. "Baudette, MN".
+      // Resolves to null outside the US, on errors, or after 5 seconds, so the
+      // place is still used, just named "My location".
+      function lookUpCity(lat, lon) {
+        var controller = "AbortController" in window ? new AbortController() : null;
+        var timer = setTimeout(function () { if (controller) controller.abort(); }, CITY_LOOKUP_MS);
+        return fetch(NWS_POINTS_URL + lat + "," + lon, {
+          headers: { Accept: "application/geo+json" },
+          signal: controller ? controller.signal : undefined
+        })
+          .then(function (response) {
+            if (!response.ok) throw new Error(response.status);
+            return response.json();
+          })
+          .then(function (data) {
+            var city = data.properties.relativeLocation.properties;
+            return city.city + (city.state ? ", " + city.state : "");
+          })
+          .catch(function () { return null; })
+          .finally(function () { clearTimeout(timer); });
+      }
+
       // "Use my location": only runs when the button is tapped
       locateButton.addEventListener("click", function () {
         clearResults();
@@ -261,12 +286,18 @@
         locateButton.disabled = true;
         navigator.geolocation.getCurrentPosition(
           function (position) {
-            selectPlace({
+            var lat = round2(position.coords.latitude);
+            var lon = round2(position.coords.longitude);
+            var place = {
               name: "My location",
-              lat: position.coords.latitude,
-              lon: position.coords.longitude,
+              lat: lat,
+              lon: lon,
               // The device's timezone; country is unknown, NWS tells us if it's outside the US
               tz: Intl.DateTimeFormat().resolvedOptions().timeZone
+            };
+            lookUpCity(lat, lon).then(function (city) {
+              if (city) place.name = "My location: " + city;
+              selectPlace(place);
             });
           },
           function (error) {

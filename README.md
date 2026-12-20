@@ -28,6 +28,7 @@
 
  - Searched and "Use my location" places are rounded to 2 decimals and kept in a cookie on the user's device (30 days), never in the URL, so they don't appear in access logs.
  - The server reads that cookie per request and does not log or store the coordinates (only the preset locations are cached for alerts).
+ - For "Use my location", the browser looks up the nearest city from the rounded coordinates with the NWS `points` API (shown as "My location: Baudette, MN"). Outside the US, or if the lookup fails, it shows "My location".
 
 ## Installing with Docker (recommended)
 
