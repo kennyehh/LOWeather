@@ -1,6 +1,10 @@
 {# Severe weather alerts banner. Rendered inside #alerts and refreshed by script every 5 minutes. #}
 {% if not alerts.available %}
+{% if alerts.reason == "outside_us" %}
+<p class="alerts-unavailable">Weather alerts unavailable: NWS alerts only cover US locations</p>
+{% else %}
 <p class="alerts-unavailable">Weather alerts unavailable</p>
+{% endif %}
 {% endif %}
 {% for alert in alerts.alerts %}
 <details class="alert severity-{{ alert.severity|lower }}">

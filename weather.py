@@ -5,6 +5,7 @@ from datetime import datetime
 
 # Selectable weather locations, shown in the dropdown in this order.
 # To add a location, add an entry here: the key is used in the URL (?location=...).
+# Searched / "Use my location" places are handled separately (see app.py).
 LOCATIONS = {
     "wheelers-point": {
         "name": "Wheeler's Point",
@@ -62,8 +63,9 @@ def format_day(date):
     return f"{day.strftime('%a')} {day.month}/{day.day}"
 
 
-def get_weather_data(location_key=DEFAULT_LOCATION):
-    location = LOCATIONS.get(location_key, LOCATIONS[DEFAULT_LOCATION])
+# location: an entry from LOCATIONS, or a custom location built in app.py
+def get_weather_data(location=None):
+    location = location or LOCATIONS[DEFAULT_LOCATION]
 
     url = (
         "https://api.open-meteo.com/v1/forecast"

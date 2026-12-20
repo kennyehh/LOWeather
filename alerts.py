@@ -53,8 +53,18 @@ def to_paragraphs(text):
     return paragraphs
 
 
+# fetch_from_nws results
+OK = "ok"
+OUTSIDE_US = "outside_us"
+ERROR = "error"
+
+
 def fetch_from_nws(lat, lon):
-    """Return the list of alert properties, or None if NWS could not be reached."""
+    """Return (status, alerts).
+
+    status is OK with the list of alert properties, OUTSIDE_US when NWS rejects
+    the point as out of bounds (it only covers the US), or ERROR with None.
+    """
     request = urllib.request.Request(
         NWS_ALERTS_URL.format(lat=lat, lon=lon),
         headers={
@@ -65,10 +75,18 @@ def fetch_from_nws(lat, lon):
     try:
         with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
             data = json.load(response)
-        return [feature["properties"] for feature in data["features"]]
+        return OK, [feature["properties"] for feature in data["features"]]
+    except urllib.error.HTTPError as error:
+        # Any non-200 response. NWS answers 400 "out of bounds" for non-US points.
+        if error.code == 400:
+            try:
+                if "out of bounds" in json.load(error).get("detail", ""):
+                    return OUTSIDE_US, None
+            except (ValueError, AttributeError, OSError):
+                pass
+        return ERROR, None
     except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError, TypeError):
-        # urlopen raises HTTPError (a URLError) for any non-200 response
-        return None
+        return ERROR, None
 
 
 def get_cached_alerts(lat, lon):
@@ -94,8 +112,8 @@ def get_cached_alerts(lat, lon):
         if cached and time.time() - cached["checked_at"] < CACHE_SECONDS:
             return cached
 
-        alerts = fetch_from_nws(lat, lon)
-        if alerts is not None:
+        status, alerts = fetch_from_nws(lat, lon)
+        if status == OK:
             entry = {"alerts": alerts, "stale": False, "checked_at": time.time()}
         else:
             # Keep the last good alerts but wait the full 5 minutes before retrying
@@ -113,23 +131,36 @@ def get_cached_alerts(lat, lon):
 
 
 def get_alerts(location):
-    """Active alerts for a location from weather.LOCATIONS.
+    """Active alerts for a preset location (weather.LOCATIONS) or a custom one.
 
-    Returns {"available": bool, "alerts": [...]}, alerts sorted most severe first.
-    available=False means NWS couldn't be reached and nothing was cached.
+    Returns {"available": bool, "reason": str or None, "alerts": [...]}, alerts
+    sorted most severe first. When unavailable, reason is OUTSIDE_US for
+    non-US locations, otherwise ERROR (NWS down and nothing cached).
     """
     lat = round(location["latitude"], 4)
     lon = round(location["longitude"], 4)
     tz_name = location["timezone"]
+    unavailable = {"available": False, "reason": ERROR, "alerts": []}
 
-    try:
-        entry = get_cached_alerts(lat, lon)
-    except OSError:
-        # Cache directory problems: still try NWS directly
-        entry = {"alerts": fetch_from_nws(lat, lon)}
+    if location.get("custom"):
+        # Searched / device locations: skip NWS when we already know it isn't US,
+        # and never write their coordinates to the disk cache.
+        country = location.get("country_code")
+        if country and country != "US":
+            return {**unavailable, "reason": OUTSIDE_US}
+        status, raw_alerts = fetch_from_nws(lat, lon)
+        if status != OK:
+            return {**unavailable, "reason": status}
+        entry = {"alerts": raw_alerts}
+    else:
+        try:
+            entry = get_cached_alerts(lat, lon)
+        except OSError:
+            # Cache directory problems: still try NWS directly
+            entry = {"alerts": fetch_from_nws(lat, lon)[1]}
 
     if entry["alerts"] is None:
-        return {"available": False, "alerts": []}
+        return unavailable
 
     now = datetime.now(timezone.utc)
     alerts = []
@@ -160,4 +191,4 @@ def get_alerts(location):
         })
 
     alerts.sort(key=lambda alert: SEVERITY_ORDER.index(alert["severity"]))
-    return {"available": True, "alerts": alerts}
+    return {"available": True, "reason": None, "alerts": alerts}

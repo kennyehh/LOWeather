@@ -243,3 +243,80 @@ a:active {
 .alert-body p {
   margin: 0 0 0.6rem;
 }
+
+/* "Use my location" and city/ZIP search under the dropdown */
+.location-tools {
+  margin: -0.25rem 0 1rem;
+}
+
+.location-search {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.location-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  background: #0f1720;
+  color: #f2f5f7;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.location-search input:focus {
+  outline: none;
+  border-color: #7fb2dd;
+}
+
+.location-button {
+  padding: 0.6rem 0.9rem;
+  background: transparent;
+  color: #7fb2dd;
+  border: 1px solid #4f7fa8;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#use-my-location {
+  width: 100%;
+}
+
+.location-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.location-message {
+  margin: 0.6rem 0 0;
+  font-size: 0.9rem;
+  color: #9fb3c8;
+}
+
+.location-message[hidden],
+.location-results[hidden] {
+  display: none;
+}
+
+.location-results {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+}
+
+.location-result {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  margin-top: 0.35rem;
+  background: #22303f;
+  color: #f2f5f7;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+}
